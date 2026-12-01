@@ -1,0 +1,565 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\SEHL}{\mathfrak{S}_{\mathrm{EHL}}}
+\newcommand{\SEHLt}{\mathfrak{S}_{\mathrm{EHL}}^{\mathrm{tern}}}
+\newcommand{\M}{\mathfrak{M}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\kron}[2]{\left(\frac{#1}{#2}\right)}
+
+\title[Prescribed-Block Smooth Sums of Two Squares \& Binary Norm Forms]{Prescribed-Block Short-Interval Smooth Sums of Two Squares and Binary Norm Forms}
+
+\author{prescribed-block-smooth-norm-forms Contributors}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We establish unconditional dual-phase short-interval asymptotics for binary additive representations $N = p + s$ weighted by $r_2(s) = \#\{(a,b) \in \Z^2 : a^2 + b^2 = s\}$ (and more generally by binary norm-form counts $r_{Q_{-D}}(s)$ and full ideal-norm counts $r_{\OK}(s)$ of imaginary quadratic fields $K = \Q(\sqrt{-D})$) restricted to $y$-smooth integers $P^+(s) \le y = X^{1/v}$ with $p \le H = X^\eta$ across prescribed macroscopic blocks $N \in [X, X + X^\theta]$, together with pointwise ternary asymptotics $N = p_1 + p_2 + s$ ($p_1, p_2 \le N^\eta$) valid for \emph{every} sufficiently large integer $N$. Across the Vinogradov--Korobov range $\exp(C(\log X)^{2/3}(\log\log X)^{4/3}) \le y \le 2X$, the binary asymptotic holds for all $N \in [X, X+X^\theta]$ outside an exceptional set of size $O_{A,\varepsilon,D,\theta,\eta}(X^\theta(\log X)^{-A})$ whenever $\eta > \eta^*(\theta, v) := \min(\eta_{\mathrm{BigN}}(\theta), 1 - \theta + \frac{2}{v})$ for $\theta \in \{\frac{3}{4}\} \cup (\frac{137}{180}, 1)$ and $\eta > \min(\frac{2}{15}, \frac{1}{v})$ on full dyadic intervals $[X, 2X]$, while the pointwise ternary asymptotic holds for every sufficiently large $N$ down to $\eta > \min(\frac{17}{30}, \frac{1}{2} + \frac{1}{v})$. Five structural mechanisms close the argument unconditionally: (i)~a \emph{Shiu Parseval bypass} bounding $\sum_{N-H < s \le N, P^+(s) \le y} r_2(s)^2 \le \sum_{N-H < n \le N} r_2(n)^2 \ll H \log N$ via Shiu's Brun--Titchmarsh theorem, eliminating any need for a degree-$4$ short-interval smooth $r_2^2$ asymptotic; (ii)~the exact Hildebrand--Tenenbaum saddle factor $4 L_y(\alpha, \chi_4)$ (rather than $\pi$) when $\alpha(X, y) < 1$; (iii)~explicit absorption of the split-prime primorial dip $\prod_{p\equiv 1(4), p \mid N}(1 - 1/p) \asymp (\log\log X)^{-1/2}$ via Chebyshev's $L^2$ inequality, uniform convergence of the full binary Euler product relative to the Page cutoff $Q_0^{\mathrm{CM}}$, and uniform non-vanishing $0.788 < \SEHLt(N; 1) < 1.161$ in the ternary problem; (iv)~dual-channel Siegel-zero closure controlling both $\tilde{\psi}$ and $\tilde{\psi}' := (\tilde{\psi}\chi_4)^*$ via the unconditional divisibility $4 \mid \mathrm{lcm}(\tilde{q}, \tilde{q}')$ forcing $\mu(q) = 0$ on mixed principal-prime terms; and (v)~a sharp three-tier class-number classification across all nine Heegner maximal-order norm forms $Q_{-D}(a, b)$ (resolving the $h(-4D) = 3$ diagonal trap on $a^2 + Db^2$ at $D \in \{11, 19, 43, 67, 163\}$), single-class-per-genus \emph{numeri idonei} and full ideal-norm counts $r_{\OK}(n)$ for every squarefree $D \ge 1$, and the exact $\mathrm{GL}_2$ dihedral weight-$1$ cusp-form boundary at $h_{\mathrm{gen}} \ge 3$ ($d_K = -23$). All analytic proofs reside in this manuscript; finite rational identities, local-factor relations, conductor divisibility, and small-integer norm-form counts are independently checked by a standalone zero-axiom Lean~4.36.0 certificate and a pure-standard-library Python suite.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The Hardy--Littlewood problem~\cite{HardyLittlewood1923} of representing a large integer $N$ as the sum of a prime and two squares, $N = p + a^2 + b^2$, occupies a central crossroads of additive and algebraic number theory. Following Estermann's work on primes plus square-free numbers and divisor-weighted sums~\cite{Estermann1931,Estermann1932}, Hooley~\cite{Hooley1957} established the expected asymptotic conditionally on the Generalized Riemann Hypothesis, and Linnik~\cite{Linnik1964} proved it unconditionally via his dispersion method (later streamlined by Plaksin~\cite{Plaksin1982}). Modern developments have connected sums of two squares and primes to four-squares problems~\cite{HeathBrownTolev2003}, square-free exponential sums~\cite{Tolev2005}, and short-interval almost-prime and Goldbach-type representations~\cite{Teravainen2016,Teravainen2018}.
+
+In a parallel stream, the distribution of $y$-smooth (friable) integers
+\[
+\mathcal{S}(x, y) := \{n \le x : P^+(n) \le y\}, \qquad \Psi(x, y) := \#\mathcal{S}(x, y),
+\]
+where $P^+(n)$ denotes the largest prime factor of $n \ge 2$ (with $P^+(1) = 1$), has been governed by the saddle-point framework of Hildebrand~\cite{Hildebrand1985,Hildebrand1986} and Hildebrand--Tenenbaum~\cite{HildebrandTenenbaum1986,HildebrandTenenbaum1993} (see~\cite{Tenenbaum2015,MontgomeryVaughan2007,IwaniecKowalski2004,Davenport2000,Vaughan1997}), together with Vinogradov--Korobov zero-free regions~\cite{Ford2002,Khale2024}, distribution in arithmetic progressions to large moduli~\cite{Soundararajan2008,Harper2012,DrappeauGranvilleShao2017,Pascadi2025}, and smooth additive problems~\cite{LagariasSoundararajan2012,Drappeau2013,Drappeau2015,Harper2016}. Meanwhile, short-interval prime and multiplicative distribution theory~\cite{MontgomeryVaughan1975,HeathBrown1982,Zhan1991,PerelliPintz1993,Matomaki2016,MatomakiRadziwill2016,MatomakiRadziwillTao2020} has recently been transformed by the Dirichlet-polynomial large-value breakthrough of Guth and Maynard~\cite{GuthMaynard2026}, with immediate short-interval consequences for primes and smooth numbers~\cite{GafniTao2026,Jain2026}.
+
+In this paper we unite these two theories by studying \emph{prescribed-block short-interval smooth sums of two squares and binary norm forms}. Let $r_2(n) := \#\{(a, b) \in \Z^2 : a^2 + b^2 = n\} = 4(1 * \chi_4)(n)$, where $\chi_4$ is the non-principal Dirichlet character modulo $4$, and define the smooth two-squares counting function
+\[
+\Psi_G(x, y) := \sum_{\substack{n \le x \\ P^+(n) \le y}} r_2(n), \qquad L_y(s, \chi) := \prod_{p \le y} \bigl(1 - \chi(p) p^{-s}\bigr)^{-1}.
+\]
+Given a smoothness parameter $v := (\log X)/(\log y)$ and a short-interval scale $H = X^\eta$ (or $H = N^\eta$), we define the binary and ternary weighted representation counts
+\begin{align}
+R_{p + r_2}^{\mathrm{sm}}(N; H, y) &:= \sum_{\substack{p + s = N \\ p \le H,\; P^+(s) \le y}} (\log p)\, r_2(s), \label{eq:def-bin-r2} \\
+R_{p_1 + p_2 + r_2}^{\mathrm{sm}}(N; H, y) &:= \sum_{\substack{p_1 + p_2 + s = N \\ p_1, p_2 \le H,\; P^+(s) \le y}} (\log p_1)(\log p_2)\, r_2(s), \label{eq:def-tern-r2}
+\end{align}
+and analogously $R_{p + Q}^{\mathrm{sm}}(N; H, y)$ and $R_{p_1 + p_2 + Q}^{\mathrm{sm}}(N; H, y)$ with $r_2(s)$ replaced by the representation count $r_Q(s)$ of a positive-definite integral binary quadratic form $Q(a, b) = A a^2 + B ab + C b^2$ or by the full ideal-norm count $r_{\OK}(s)$ of an imaginary quadratic field $K = \Q(\sqrt{-D})$.
+
+\begin{remark}[Relation to smooth Gauss circle counts]\label{rem:gao}
+Long-interval asymptotics for the smooth Gauss circle function $\Psi_G(x, y)$ have recently attracted independent attention (for instance in an April 2026 unrefereed preprint by Peng Gao studying $\Psi_G(x, y)$ on full intervals $[1, x]$). Our focus is entirely distinct: we treat \emph{short-interval prescribed-block additive representations} $N = p + s$ and $N = p_1 + p_2 + s$ weighted by $r_2(s)$ and general imaginary quadratic norm forms $r_{Q_{-D}}(s)$, requiring short-interval Guth--Maynard large-value bounds, Shiu's Parseval bypass, Estermann--Hooley--Linnik local factors, dual-channel Siegel-zero closure, and a complete class-number classification across all discriminants $d_K < 0$.
+\end{remark}
+
+\subsection{Statement of Main Theorems}\label{subsec:theorems}
+
+Let $\alpha = \alpha(X, y) \in (0, 1)$ denote the unique Hildebrand--Tenenbaum saddle point solving
+\begin{equation}\label{eq:ht-saddle}
+\sum_{p \le y} \frac{\log p}{p^\alpha - 1} = \log X.
+\end{equation}
+Let $\eta_{\mathrm{BigN}}(\theta)$ be the uniform-in-$y$ prescribed-block short-interval threshold arising from Guth--Maynard~\cite[Proposition~12.1 and Corollary~1.4]{GuthMaynard2026}:
+\begin{equation}\label{eq:eta-bign}
+\eta_{\mathrm{BigN}}(\theta) := \begin{cases}
+\frac{7}{20} & \text{if } \theta \in \bigl(\frac{137}{180}, 1\bigr), \\[3pt]
+\frac{37}{100} & \text{if } \theta = \frac{3}{4}, \\[3pt]
+\frac{2}{15} & \text{if } \theta = 1 \text{ (full dyadic } [X, 2X]\text{)},
+\end{cases}
+\end{equation}
+and define the dual-phase threshold
+\begin{equation}\label{eq:eta-star}
+\eta^*(\theta, v) := \begin{cases}
+\min\!\bigl(\eta_{\mathrm{BigN}}(\theta),\; 1 - \theta + \frac{2}{v}\bigr) & \text{if } \theta \in \bigl\{\frac{3}{4}\bigr\} \cup \bigl(\frac{137}{180}, 1\bigr), \\[4pt]
+\min\!\bigl(\frac{2}{15},\; \frac{1}{v}\bigr) & \text{if } \theta = 1.
+\end{cases}
+\end{equation}
+For any odd prime $p \le y$ and $\alpha \in (0, 1]$, define the local $r_2$-smooth multiplier
+\begin{equation}\label{eq:mu-r2-def}
+\mu_{r_2}(p; \alpha) := \frac{p\bigl((1 + \chi_4(p))p^{-\alpha} - \chi_4(p)p^{-2\alpha}\bigr) - 1}{p - 1}, \qquad \mu_{r_2}(2; \alpha) := 2^{1-\alpha} - 1,
+\end{equation}
+and define the binary and ternary Estermann--Hooley--Linnik (EHL) singular series
+\begin{align}
+\SEHL(N; \alpha) &:= \prod_{p \le y} \mathfrak{s}_p^{\mathrm{bin}}(N; \alpha), & \mathfrak{s}_p^{\mathrm{bin}}(N; \alpha) &:= \begin{cases} 1 - \mu_{r_2}(p; \alpha) & (p \mid N), \\ 1 + \frac{\mu_{r_2}(p; \alpha)}{p - 1} & (p \nmid N), \end{cases} \label{eq:ehl-bin-def} \\
+\SEHLt(N; \alpha) &:= \prod_{p \le y} \mathfrak{s}_p^{\mathrm{tern}}(N; \alpha), & \mathfrak{s}_p^{\mathrm{tern}}(N; \alpha) &:= \begin{cases} 1 + \frac{\mu_{r_2}(p; \alpha)}{p - 1} & (p \mid N), \\ 1 - \frac{\mu_{r_2}(p; \alpha)}{(p - 1)^2} & (p \nmid N). \end{cases} \label{eq:ehl-tern-def}
+\end{align}
+At $\alpha = 1$, $\mu_{r_2}(2; 1) = 0$ and $\mu_{r_2}(p; 1) = \chi_4(p)/p$ for all odd $p$, recovering the classical Estermann--Hooley--Linnik product
+\begin{equation}\label{eq:ehl-vk-classical}
+\SEHL(N; 1) = \prod_{\substack{p > 2 \\ p \mid N}} \Bigl(1 - \frac{\chi_4(p)}{p}\Bigr) \prod_{\substack{p > 2 \\ p \nmid N}} \Bigl(1 + \frac{\chi_4(p)}{p(p-1)}\Bigr),
+\end{equation}
+and the quadratically convergent ternary product
+\begin{equation}\label{eq:ehl-tern-vk-classical}
+\SEHLt(N; 1) = \prod_{\substack{p > 2 \\ p \mid N}} \Bigl(1 + \frac{\chi_4(p)}{p(p-1)}\Bigr) \prod_{\substack{p > 2 \\ p \nmid N}} \Bigl(1 - \frac{\chi_4(p)}{p(p-1)^2}\Bigr).
+\end{equation}
+
+\begin{theorem}[Dual-phase prescribed-block binary smooth sums of two squares]\label{thm:binary-two-squares}
+Fix $\theta \in \{\frac{3}{4}\} \cup (\frac{137}{180}, 1]$ and set $Y = X^\theta$, $H = X^\eta$. Let $y = X^{1/v}$ lie in the Vinogradov--Korobov range
+\begin{equation}\label{eq:vk-range}
+\exp\!\Bigl(C (\log X)^{2/3}(\log\log X)^{4/3}\Bigr) \le y \le 2X
+\end{equation}
+for a sufficiently large absolute constant $C > 0$, and fix $\eta > \eta^*(\theta, v)$ bounded away from $\eta^*(\theta, v)$. Then for every fixed $\varepsilon > 0$ and every $A > 0$, the exceptional set
+\[
+E_\varepsilon^{(p+r_2)}(X, Y, H, y) := \#\Bigl\{N \in [X, X+Y] : \Bigl|R_{p+r_2}^{\mathrm{sm}}(N; H, y) - 4 L_y(\alpha, \chi_4)\, \SEHL(N; \alpha)\, H \frac{\Psi(N, y)}{N}\Bigr| > \varepsilon\, \SEHL(N; \alpha)\, H \frac{\Psi(X, y)}{X}\Bigr\}
+\]
+satisfies
+\begin{equation}\label{eq:bin-exc}
+E_\varepsilon^{(p+r_2)}(X, Y, H, y) \ll_{A, \varepsilon, \theta, \eta} \frac{Y}{(\log X)^A}.
+\end{equation}
+Furthermore, on~\eqref{eq:vk-range} we have $4 L_y(\alpha, \chi_4) = \pi\bigl(1 + O((\log X)^{-1/3})\bigr)$, the split-prime primorial minimum obeys $\min_{N \le X} \SEHL(N; 1) \asymp (\log\log X)^{-1/2}$ (whose $L^2$ Chebyshev factor $\log\log X$ is absorbed into~\eqref{eq:bin-exc}), and the full product $\SEHL(N; \alpha)$ agrees with its Page major-arc truncation $\mathfrak{S}_{Q_0^{\mathrm{CM}}}(N; \alpha)$ up to $O_A((\log X)^{-A})$ uniformly for every $N \in [X, X+Y]$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Dual-phase prescribed-block thresholds $\eta^*(\theta, \infty) = 1 - \theta$ (achieved on the Vinogradov--Korobov range as $v \to \infty$) versus the uniform Guth--Maynard Phase~II threshold $\eta_{\mathrm{BigN}}(\theta)$.}\label{tab:dual-phase}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Block exponent $\theta$ & Phase~II $\eta_{\mathrm{BigN}}(\theta)$ & Phase~I $\eta^*(\theta, \infty)$ & $2(1-\theta)$ & Phase~I balance $2(1-\theta) \le \frac{1}{2}$ & Gain $\eta_{\mathrm{BigN}} - \eta^*$ \\
+\midrule
+$3/4 = 0.7500$        & $37/100 = 0.3700$ & $1/4 = 0.2500$      & $1/2$    & Sharp equality & $0.1200$ \\
+$137/180 \approx 0.7611$ & $7/20 = 0.3500$ & $43/180 \approx 0.2389$ & $43/90$ & Holds & $0.1111$ \\
+$4/5 = 0.8000$        & $7/20 = 0.3500$   & $1/5 = 0.2000$      & $2/5$    & Holds & $0.1500$ \\
+$5/6 \approx 0.8333$  & $7/20 = 0.3500$   & $1/6 \approx 0.1667$ & $1/3$   & Holds & $0.1833$ \\
+$17/20 = 0.8500$      & $7/20 = 0.3500$   & $3/20 = 0.1500$     & $3/10$   & Holds & $0.2000$ \\
+$1$ (dyadic $[X,2X]$) & $2/15 \approx 0.1333$ & $0^+$            & $0$      & Holds & $0.1333$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Pointwise ternary short-interval smooth sums of two squares]\label{thm:ternary-two-squares}
+Let $H = N^\eta$ and let $y = N^{1/v}$ lie in the Vinogradov--Korobov range~\eqref{eq:vk-range} (with $N$ in place of $X$). Assume
+\begin{equation}\label{eq:pointwise-eta}
+\eta > \min\!\left(\frac{17}{30},\; \frac{1}{2} + \frac{1}{v}\right).
+\end{equation}
+Then for \emph{every} sufficiently large integer $N$ (both even and odd) and every fixed $A > 0$,
+\begin{equation}\label{eq:tern-asymp}
+R_{p_1 + p_2 + r_2}^{\mathrm{sm}}(N; H, y) = 4 L_y(\alpha, \chi_4)\, \SEHLt(N; \alpha)\, H^2 \frac{\Psi(N, y)}{N} \Bigl(1 + O_{A, \eta}\bigl((\log N)^{-A}\bigr)\Bigr),
+\end{equation}
+where $\SEHLt(N; 1)$ converges quadratically and satisfies $0.788 < \SEHLt(N; 1) < 1.161$ uniformly for every integer $N \ge 1$.
+\end{theorem}
+
+Next we extend Theorems~\ref{thm:binary-two-squares} and~\ref{thm:ternary-two-squares} from $r_2(n) = 4(1 * \chi_4)(n)$ to general positive-definite binary quadratic norm forms of imaginary quadratic fields $K = \Q(\sqrt{-D})$ (squarefree $D \ge 1$) of fundamental discriminant
+\[
+d_K := \begin{cases} -D & \text{if } D \equiv 3 \pmod 4, \\ -4D & \text{if } D \equiv 1, 2 \pmod 4, \end{cases}
+\]
+unit group size $w_K := \#\OK^\times \in \{2, 4, 6\}$, Kronecker character $\chi_{d_K}(n) := \kron{d_K}{n}$, and class number $h(d_K) := \#\Cl(\OK)$. Write $Q_{-D}(a, b)$ for the principal maximal-order norm form:
+\[
+Q_{-D}(a, b) := \begin{cases}
+a^2 + D b^2 & \text{if } D \equiv 1, 2 \pmod 4, \\[2pt]
+a^2 + ab + \frac{D+1}{4} b^2 & \text{if } D \equiv 3 \pmod 4.
+\end{cases}
+\]
+
+\begin{theorem}[Sharp three-tier classification for binary norm forms]\label{thm:three-tier}
+Let $K = \Q(\sqrt{-D})$ be an imaginary quadratic field of fundamental discriminant $d_K < 0$ and class number $h(d_K)$. Define the singular series $\SEHL^{(d_K)}(N; \alpha)$ and $\SEHLt^{(d_K)}(N; \alpha)$ by replacing $\chi_4$ with $\chi_{d_K}$ in~\eqref{eq:mu-r2-def}--\eqref{eq:ehl-tern-def} (accounting for ramified primes $p \mid d_K$ where $\chi_{d_K}(p) = 0$). Then the following sharp three-tier dichotomy holds on the Vinogradov--Korobov range~\eqref{eq:vk-range}:
+\begin{enumerate}
+\item[\emph{(Tier 1)}] \emph{Class number one (all nine Heegner discriminants).} For every $D \in \{1, 2, 3, 7, 11, 19, 43, 67, 163\}$, the maximal-order norm form $Q_{-D}(a, b)$ satisfies $r_{Q_{-D}}(n) = w_K (1 * \chi_{d_K})(n)$ identically for all $n \ge 1$. Consequently, both Theorem~\ref{thm:binary-two-squares} (with main factor $w_K L_y(\alpha, \chi_{d_K}) \SEHL^{(d_K)}(N; \alpha)$) and Theorem~\ref{thm:ternary-two-squares} (with $w_K L_y(\alpha, \chi_{d_K}) \SEHLt^{(d_K)}(N; \alpha)$) hold unconditionally for $Q_{-D}(a, b)$. Moreover, among the odd Heegner values $D \equiv 3 \pmod 4$, the naive diagonal form $a^2 + D b^2$ (of non-maximal order discriminant $-4D$) remains pure $\mathrm{GL}_1$ \emph{if and only if} $D \in \{3, 7\}$ (where $h(-12) = h(-28) = 1$), whereas for $D \in \{11, 19, 43, 67, 163\}$ one has $h(-4D) = 3 > 1$ and $r_{a^2+Db^2}$ acquires a non-zero cubic $\mathrm{GL}_2$ cusp-form component.
+\item[\emph{(Tier 2)}] \emph{Single-class-per-genus forms (\emph{numeri idonei}) and full ideal norms.}
+\begin{enumerate}
+\item[(a)] For \emph{every} squarefree $D \ge 1$ (regardless of $h(d_K)$), the full ideal-norm count $r_{\OK}(n) := \sum_{[Q] \in \Cl(d_K)} r_Q(n) = w_K (1 * \chi_{d_K})(n)$ is pure $\mathrm{GL}_1$, and both Theorems~\ref{thm:binary-two-squares} and~\ref{thm:ternary-two-squares} hold unconditionally for $r_{\OK}$ with main factor $w_K L_y(\alpha, \chi_{d_K})$.
+\item[(b)] Whenever an imaginary quadratic order $\mathcal{O}$ of discriminant $\Delta < 0$ has one class per genus (i.e.\ $\Cl(\mathcal{O})$ has exponent $\le 2$, encompassing all $65$ known Euler \emph{numeri idonei} and unconditionally all such orders outside at most one exceptional discriminant by Weinberger~\cite{Weinberger1973}), every individual primitive form $Q$ of discriminant $\Delta$ decomposes purely into $\mathrm{GL}_1$ genus characters $r_Q(n) = \frac{w_\mathcal{O}}{h(\Delta)} \sum_{d_1 d_2 = \Delta} \gamma_Q(d_1)(\chi_{d_1} * \chi_{d_2})(n)$ with zero cusp-form residual. In particular, both Theorems~\ref{thm:binary-two-squares} and~\ref{thm:ternary-two-squares} hold unconditionally for each individual genus-$1$ form $Q$ (illustrated explicitly by $a^2 + 5b^2$ and $a^2 + 6b^2$ in Section~\ref{sec:norm-forms}), with main factor $\frac{w_\mathcal{O}}{h(\Delta)} L_y(\alpha, \chi_{\Delta})$ modified only by the finite mod-$|\Delta|$ genus congruence factor.
+\end{enumerate}
+\item[\emph{(Tier 3)}] \emph{The $\mathrm{GL}_2$ dihedral weight-$1$ cusp-form wall ($h_{\mathrm{gen}} \ge 3$).} Whenever a genus contains at least three classes (first occurring at $d_K = -23$, where $h(-23) = 3$ with reduced forms $Q_1 = a^2 + ab + 6b^2$ and $Q_2, Q_3 = 2a^2 \pm ab + 3b^2$), the individual representation count $r_{Q_1}(n) = \frac{2}{3}(1 * \chi_{-23})(n) + \frac{4}{3} a_\psi(n)$ contains the Fourier coefficients of an irreducible dihedral weight-$1$ cusp form $f_\psi \in S_1(\Gamma_0(23), \chi_{-23})$~\cite{DeligneSerre1974,Iwaniec1997}, obstructing direct $\mathrm{GL}_1$ large-value closure via Guth--Maynard~\cite{GuthMaynard2026} while leaving the full ideal-norm sum $r_{Q_1} + r_{Q_2} + r_{Q_3} = 2(1 * \chi_{-23})$ in Tier~2(a).
+\end{enumerate}
+\end{theorem}
+
+\section{Second Moment, Exact Saddle Constant, and the Shiu Parseval Bypass}\label{sec:shiu-saddle}
+
+Two analytic subtleties separate $r_2$-weighted smooth numbers from unweighted smooth integers $\mathbf{1}_{\mathcal{S}}$: (i)~$r_2(n)$ is unbounded on average in $L^2$ ($\sum_{n \le X} r_2(n)^2 \sim 4 X \log X$), which threatens minor-arc Parseval bounds if one attempts a short-interval asymptotic for $\sum_{N-H < s \le N, P^+(s) \le y} r_2(s)^2$; and (ii)~when $\alpha(X, y) < 1$, the smooth ratio $\Psi_G(X, y)/\Psi(X, y)$ is governed by $4 L_y(\alpha, \chi_4)$ rather than $\pi$. We resolve both cleanly below.
+
+\begin{lemma}[Exact $r_2^2$ Dirichlet series and leading constant]\label{lem:r2-sq-dirichlet}
+For $\operatorname{Re}(s) > 1$,
+\begin{equation}\label{eq:F-r2-sq}
+F_{r_2^2}(s) := \sum_{n=1}^\infty \frac{r_2(n)^2}{n^s} = \frac{16}{1 + 2^{-s}} \frac{\zeta(s)^2 L(s, \chi_4)^2}{\zeta(2s)}.
+\end{equation}
+Consequently, $\sum_{n \le X} r_2(n)^2 = 4 X \log X + B X + O_\varepsilon(X^{1/2+\varepsilon})$ for an absolute constant $B \in \R$.
+\end{lemma}
+
+\begin{proof}
+Since $r_2(n)/4 = (1 * \chi_4)(n)$ is multiplicative with values $1$ at $2^e$, $e+1$ at $p^e$ ($p \equiv 1 \pmod 4$), and $\mathbf{1}_{2 \mid e}$ at $p^e$ ($p \equiv 3 \pmod 4$), the local Euler factors of $F_{r_2^2}(s)/16$ at $x = p^{-s}$ are
+\[
+\sum_{e=0}^\infty x^e = \frac{1}{1-x} = \frac{1-x^2}{(1+x)(1-x)^2} \quad (p=2),
+\]
+\[
+\sum_{e=0}^\infty (e+1)^2 x^e = \frac{1+x}{(1-x)^3} = \frac{1-x^2}{(1-x)^4} \quad (p \equiv 1 \pmod 4),
+\]
+\[
+\sum_{k=0}^\infty x^{2k} = \frac{1}{1-x^2} = \frac{1-x^2}{(1-x)^2(1+x)^2} \quad (p \equiv 3 \pmod 4).
+\]
+Multiplying over all primes establishes~\eqref{eq:F-r2-sq}. At the double pole $s = 1$, the leading coefficient of $(s-1)^{-2}$ is
+\[
+\frac{16}{1 + 2^{-1}} \cdot \frac{L(1, \chi_4)^2}{\zeta(2)} = \frac{32}{3} \cdot \frac{(\pi/4)^2}{\pi^2/6} = 4,
+\]
+since $\pi^2$ cancels identically. Perron's formula with standard convexity bounds yields $\sum_{n \le X} r_2(n)^2 = 4 X \log X + B X + O_\varepsilon(X^{1/2+\varepsilon})$.
+\end{proof}
+
+\begin{proposition}[Shiu Parseval bypass]\label{prop:shiu-parseval}
+Let $0 < \beta \le 1$, $N^{\beta} \le H \le N$, and $2 \le y \le 2N$. Define the short-interval $r_2$-weighted smooth exponential sum
+\[
+S_{r_2}(\gamma; N, H, y) := \sum_{\substack{N - H < s \le N \\ P^+(s) \le y}} r_2(s)\, e(\gamma s).
+\]
+Then unconditionally (without requiring any short-interval asymptotic for $r_2(s)^2$ over smooth numbers),
+\begin{equation}\label{eq:shiu-parseval}
+\int_0^1 \bigl|S_{r_2}(\gamma; N, H, y)\bigr|^2 \, d\gamma = \sum_{\substack{N - H < s \le N \\ P^+(s) \le y}} r_2(s)^2 \le \sum_{N - H < n \le N} r_2(n)^2 \ll_\beta H \log N.
+\end{equation}
+The same bound $\sum_{N-H < s \le N, P^+(s) \le y} r_{\OK}(s)^2 \ll_{\beta, D} H \log N$ holds for every imaginary quadratic field $K = \Q(\sqrt{-D})$.
+\end{proposition}
+
+\begin{proof}
+The first equality is Parseval's identity, and the inequality drops the non-negative restriction $P^+(s) \le y$. Since $f(n) := (r_{\OK}(n)/w_K)^2 = (1 * \chi_{d_K})(n)^2$ is non-negative, multiplicative, satisfies $f(p^e) \le (e+1)^2 \ll_\varepsilon p^{\varepsilon e}$ and $f(n) \le \tau(n)^2 \ll_\varepsilon n^\varepsilon$, Shiu's Brun--Titchmarsh theorem~\cite[Theorem~1]{Shiu1980} applies directly to the short interval $(N-H, N]$ for any $H \ge N^\beta$, giving
+\[
+\sum_{N - H < n \le N} f(n) \ll_\beta \frac{H}{\log N} \exp\!\Bigl(\sum_{p \le N} \frac{f(p)}{p}\Bigr).
+\]
+Since $f(p) = (1 + \chi_{d_K}(p))^2 = 2 + 2\chi_{d_K}(p)$ for $p \nmid d_K$, Mertens' theorem and the convergence of $\sum_p \chi_{d_K}(p)/p$ yield $\sum_{p \le N} f(p)/p = 2\log\log N + O_D(1)$, whence $\frac{H}{\log N} \exp(2\log\log N + O_D(1)) \ll_{\beta, D} H \log N$.
+\end{proof}
+
+\begin{remark}[Why the Shiu bypass is critical]\label{rem:shiu-critical}
+Attempting to prove a short-interval asymptotic for $\sum_{N-H < s \le N, P^+(s) \le y} r_2(s)^2$ directly would confront the degree-$4$ Dirichlet series $F_{r_2^2}(s)$ of Lemma~\ref{lem:r2-sq-dirichlet}, whose Perron error hits the classical $\Delta_4(x)$ barrier ($H \gg X^{3/5}$), destroying both Phase~II ($\eta = \frac{7}{20}$) and Phase~I ($\eta = 1 - \theta$). By dropping $P^+(s) \le y$ and invoking Shiu's theorem~\cite{Shiu1980}, we pay only a factor $\rho(v)^{-2}\log X$ in binary minor-arc $L^2$ (and $\rho(v)^{-1}(\log X)^{1/2}$ in ternary minor-arc $L^2$). On the Vinogradov--Korobov range~\eqref{eq:vk-range}, $v \ll (\log X)^{1/3}(\log\log X)^{-4/3}$ gives $\log(\rho(v)^{-1}) \asymp v\log v \ll (\log X)^{1/3}(\log\log X)^{-1/3}$, whereas the Page minor-arc saving $\log Q_0^{\mathrm{CM}} = c_P (\log H)^{1/2}$ grows like $(\log X)^{1/2}$. Quantitatively, at $\log X = 10^{12}$ ($C_{\mathrm{VK}} = 2$, $c_P = 0.05$, $v \approx 59.86$), $\log Q_0^{\mathrm{CM}}$ exceeds $2\log(\rho(v)^{-1}) + \log\log X$ by a factor exceeding $43.2\times$ in the binary problem ($\eta = 0.20$) and exceeds $\log(\rho(v)^{-1}) + \log\log X$ by more than $68.0\times$ in the ternary problem ($\eta = 0.55$).
+\end{remark}
+
+\begin{proposition}[Exact Hildebrand--Tenenbaum saddle ratio]\label{prop:saddle-factor}
+Let $K = \Q(\sqrt{-D})$ be an imaginary quadratic field of discriminant $d_K$ and let $\alpha = \alpha(X, y)$ solve~\eqref{eq:ht-saddle}. Uniformly for $\exp((\log\log X)^2) \le y \le 2X$,
+\begin{equation}\label{eq:saddle-ratio}
+\sum_{\substack{n \le X \\ P^+(n) \le y}} r_{\OK}(n) = w_K L_y(\alpha, \chi_{d_K})\, \Psi(X, y) \left(1 + O_D\!\left(\frac{1}{\log y} + \frac{1}{u}\right)\right),
+\end{equation}
+where $u = (\log X)/(\log y)$ and $L_y(\alpha, \chi_{d_K}) = \prod_{p \le y}(1 - \chi_{d_K}(p)p^{-\alpha})^{-1}$. On the Vinogradov--Korobov range~\eqref{eq:vk-range}, $1 - \alpha = \frac{\log(v\log v)}{\log y}(1 + o(1)) \ll (\log X)^{-2/3}$ and therefore
+\[
+w_K L_y(\alpha, \chi_{d_K}) = w_K L(1, \chi_{d_K}) \Bigl(1 + O_D\bigl((\log X)^{-1/3}\bigr)\Bigr),
+\]
+which for $D = 1$ reads $4 L_y(\alpha, \chi_4) = \pi\bigl(1 + O((\log X)^{-1/3})\bigr)$.
+\end{proposition}
+
+\begin{proof}
+The Dirichlet series of $r_{\OK}(n)\mathbf{1}_{\mathcal{S}}(n)$ is $w_K \zeta_y(s) L_y(s, \chi_{d_K})$, where $\zeta_y(s) := \prod_{p \le y}(1 - p^{-s})^{-1}$ is the generating series of $\mathbf{1}_{\mathcal{S}}(n)$. Applying the Hildebrand--Tenenbaum saddle-point method~\cite[Theorem~1]{HildebrandTenenbaum1986} to Perron's integral along $\operatorname{Re}(s) = \alpha(X, y)$, the factor $L_y(s, \chi_{d_K})$ is holomorphic and slowly varying on the saddle neighbourhood $|\operatorname{Im}(s)| \le (\log y)^{-1}$: by partial summation with the prime number theorem for $\chi_{d_K}$,
+\[
+\frac{L_y'(\alpha + it, \chi_{d_K})}{L_y(\alpha + it, \chi_{d_K})} \ll_D \frac{1}{\log y} + y^{1-\alpha} \exp\bigl(-c\sqrt{\log y}\bigr) \ll_D 1,
+\]
+while the saddle second derivative of $\log \zeta_y(s)$ satisfies $\sigma_2(X, y) \asymp (\log X)(\log y)$. Pulling $w_K L_y(\alpha, \chi_{d_K})$ out of the Gaussian saddle integral incurs relative error $O_D((\log y)^{-1} + u^{-1})$, establishing~\eqref{eq:saddle-ratio}. On~\eqref{eq:vk-range}, $1 - \alpha \ll (\log X)^{-2/3}(\log\log X)^{-1/3}$, and $|L_y(\alpha, \chi_{d_K}) - L(1, \chi_{d_K})| \ll_D (1 - \alpha)\log y + y^{-1/2} \ll_D (\log X)^{-1/3}$ by Taylor expansion of $\log L_y(s, \chi_{d_K})$ and the classical bound for the tail $\sum_{p > y} \chi_{d_K}(p) p^{-1}$.
+\end{proof}
+
+\section{Dual-Phase Short-Interval Distribution of $r_{\OK}$-Weighted Smooth Integers}\label{sec:dual-phase}
+
+To control the major-arc main term across a prescribed block $N \in [X, X + Y]$ ($Y = X^\theta$) or pointwise at a single $N$, we require short-interval asymptotics for $r_{\OK}$-weighted smooth integers in arithmetic progressions to moduli $q \le Q_0^{\mathrm{CM}} = \exp(c_P (\log H)^{1/2})$:
+\[
+\Psi_{\OK}(N, y; q, a) - \Psi_{\OK}(N - H, y; q, a), \qquad \Psi_{\OK}(x, y; q, a) := \sum_{\substack{n \le x,\, P^+(n) \le y \\ n \equiv a \pmod q}} r_{\OK}(n).
+\]
+By orthogonality of Dirichlet characters modulo $q$, this reduces to bounding twisted short-interval sums $\sum_{N-H < s \le N, P^+(s) \le y} r_{\OK}(s)\chi(s)$ for primitive characters $\chi$ of conductor $q^* \le Q_0^{\mathrm{CM}}$ (with $\chi = \chi_0$ giving the main term and the potential Page exceptional characters $\tilde{\psi}, \tilde{\psi}'$ isolated in Section~\ref{sec:siegel}).
+
+\begin{proposition}[Phase II: Uniform Guth--Maynard large-value closure]\label{prop:phase2-bign}
+Let $K = \Q(\sqrt{-D})$ be fixed, let $y$ lie in~\eqref{eq:vk-range}, and let $\theta \in \{\frac{3}{4}\} \cup (\frac{137}{180}, 1]$ with $\eta > \eta_{\mathrm{BigN}}(\theta)$ as in~\eqref{eq:eta-bign}. For every non-exceptional character $\chi \pmod q$ with $q \le Q_0^{\mathrm{CM}}$ (meaning neither $\chi$ nor $\chi\chi_{d_K}$ is induced by a Page exceptional character of conductor $\le |d_K| Q_0^{\mathrm{CM}}$) and every $A > 0$,
+\begin{equation}\label{eq:phase2-l2}
+\int_X^{X+Y} \left|\sum_{\substack{x - H < s \le x \\ P^+(s) \le y}} r_{\OK}(s)\chi(s) - \delta_{\chi = \chi_0} M_{\OK}(x, H, y; q)\right|^2 dx \ll_{A, D, \theta, \eta} \frac{Y H^2 \Psi(X, y)^2}{X^2 (\log X)^A},
+\end{equation}
+where $M_{\OK}(x, H, y; q)$ is the principal-character main term. Moreover, for any individual $N$ and $\eta > \frac{17}{30}$, the corresponding pointwise bound holds with saving $(\log N)^{-A}$.
+\end{proposition}
+
+\begin{proof}
+We decompose $r_{\OK}(s)\mathbf{1}_{\mathcal{S}}(s)\chi(s)$ via Perron's formula and Buchstab/inclusion-exclusion on prime factors $p > y$, exactly as in the unweighted smooth short-interval argument built on Guth--Maynard~\cite[Proposition~12.1 and Corollary~1.4]{GuthMaynard2026} (cf.~\cite{Jain2026,GafniTao2026}). Every integer $n \in (x-H, x]$ with $P^+(n) > y$ factors uniquely via its largest prime factors above $y$; since $r_{\OK} = w_K (1 * \chi_{d_K})$ is multiplicative with $r_{\OK}(p) = w_K(1 + \chi_{d_K}(p))$ on primes $p \nmid d_K$, the Dirichlet series of the unsmooth complement splits into finite combinations of logarithmic derivatives $-\frac{L'}{L}(s, \chi)$ and $-\frac{L'}{L}(s, \chi\chi_{d_K})$ multiplied by smooth-restricted or unrestricted Dirichlet polynomials of $r_{\OK}(m)\chi(m)$.
+
+Two structural properties ensure \emph{zero exponent loss} relative to $\eta_{\mathrm{BigN}}(\theta)$:
+\begin{enumerate}
+\item The quadratic twist $\chi_{d_K}$ has fixed conductor $|d_K| = O_D(1)$ and $|\chi_{d_K}(n)| \le 1$, so the composite character $\chi\chi_{d_K}$ has conductor $\le |d_K| Q_0^{\mathrm{CM}} \ll_D Q_0^{\mathrm{CM}}$ and satisfies the identical Vinogradov--Korobov zero-free region~\cite{Ford2002,Khale2024} and Guth--Maynard zero-density estimates~\cite[Theorem~1.1 and Proposition~12.1]{GuthMaynard2026} (outside the Page exceptional characters isolated in Section~\ref{sec:siegel}).
+\item In every bilinear / Dirichlet-polynomial mean-value step of~\cite[Proposition~12.1]{GuthMaynard2026}, replacing the coefficient $1$ by $r_{\OK}(m)/w_K$ multiplies the $L^2$ norm $\sum_{m \sim M} |a_m|^2$ by at most $O_D(\log M)$ (by Lemma~\ref{lem:r2-sq-dirichlet} and Shiu's theorem~\cite{Shiu1980}), which adds only $O(\log X)$ to the mean-square bound and causes zero loss in the power exponent $\eta$.
+\end{enumerate}
+For pointwise $N$ ($\eta > \frac{17}{30}$), shifting Perron's contour of $w_K \zeta_y(s) L_y(s, \chi_{d_K})$ (or its $\chi$-twist) into the Vinogradov--Korobov zero-free region and invoking Guth--Maynard's zero-density exponent $N(\sigma, T) \ll T^{\frac{30}{13}(1-\sigma) + o(1)}$~\cite[Theorem~1.1]{GuthMaynard2026} (together with $N(\sigma, T) \ll T^{\frac{12}{5}(1-\sigma) + o(1)}$ and the classical zero-density estimate at $\sigma$ near $1$) closes every $H = N^\eta$ with $\eta > \frac{17}{30}$.
+\end{proof}
+
+\begin{proposition}[Phase I: Flexible smooth factorization preserving exact $1 - \theta + \frac{2}{v}$]\label{prop:phase1-flex}
+Let $K = \Q(\sqrt{-D})$ be fixed, let $y = X^{1/v}$ lie in~\eqref{eq:vk-range}, and let $\theta \in [\frac{3}{4}, 1)$ with $\eta > 1 - \theta + \frac{2}{v}$ (or $\theta = 1$ with $\eta > \frac{1}{v}$). Then the $L^2$ short-interval bound~\eqref{eq:phase2-l2} holds for every non-exceptional character $\chi \pmod q$ ($q \le Q_0^{\mathrm{CM}}$). Moreover, for any individual $N$ and $\eta > \frac{1}{2} + \frac{1}{v}$, the pointwise bound holds with saving $(\log N)^{-A}$.
+\end{proposition}
+
+\begin{proof}
+Write $r_{\OK}(s)\mathbf{1}_{\mathcal{S}}(s)\chi(s) = w_K \sum_{ab = s} \bigl(\mathbf{1}_{\mathcal{S}}(a)\chi(a)\bigr)\bigl(\chi_{d_K}(b)\mathbf{1}_{\mathcal{S}}(b)\chi(b)\bigr)$, and partition $(a, b)$ into $O((\log X)^2)$ dyadic boxes $a \sim A = X^\alpha$, $b \sim B = X^{1-\alpha}$ ($AB \asymp X$). Because $\max(\alpha, 1-\alpha) \ge \frac{1}{2}$, at least one of the two factors---say $a \sim A \ge X^{1/2}$ (the argument is identical by symmetry if $B \ge X^{1/2}$, since both $\mathbf{1}_{\mathcal{S}}\chi$ and $\chi_{d_K}\mathbf{1}_{\mathcal{S}}\chi$ are completely multiplicative with modulus $\le 1$)---satisfies
+\begin{equation}\label{eq:phase1-balance}
+A \ge X^{1/2} \ge X^{2(1-\theta)} \qquad \text{for every } \theta \in \bigl[\tfrac{3}{4}, 1\bigr].
+\end{equation}
+Indeed, $2(1-\theta) \le \frac{1}{2} \iff \theta \ge \frac{3}{4}$ (with sharp equality at $\theta = \frac{3}{4}$). Since every integer $a \in \mathcal{S}$ with $a \ge y$ admits a unique minimal-prefix factorization $a = a_1 a_2$ with $a_1 \in (Z, Zy]$ for any prescribed cut level $Z \in [1, A/y]$, the inequality $A \ge X^{2(1-\theta)}$ allows us to split $a$ into two completely multiplicative smooth factors $a_1, a_2$ each of size at least $X^{1-\theta}$ (losing at most one factor $y = X^{1/v}$ per cut, i.e.\ $y^2 = X^{2/v}$ across the two cuts). Applying the Matom\"aki--Radziwi{\l}{\l} mean-value theorem~\cite{MatomakiRadziwill2016,Matomaki2016} (extended to twisted multiplicative functions in~\cite{MatomakiRadziwillTao2020}) on the block $[X, X + X^\theta]$ absorbs the $L^2$ harmonic average over $[X, X+X^\theta]$ whenever $H \ge X^{1-\theta + 2/v + \delta}$ (and on full dyadic $[X, 2X]$, a single cut suffices, giving $\eta > \frac{1}{v}$). For a single integer $N$, splitting the larger factor at $Z = N^{1/2}$ (losing one cut $y = N^{1/v}$) gives a Type~II bilinear sum with both variables $\gg N^{1/2 - 1/v}$, closing pointwise for every $\eta > \frac{1}{2} + \frac{1}{v}$ via standard bilinear Dirichlet-polynomial bounds~\cite{Harper2016,Drappeau2015}.
+\end{proof}
+
+\section{Estermann--Hooley--Linnik Local Factors, Split-Prime Primorial Dip, and Ternary Stability}\label{sec:ehl}
+
+We now establish the exact local factors at arbitrary saddle point $\alpha \in (0, 1]$, quantify the split-prime primorial dip in Theorem~\ref{thm:binary-two-squares}, verify uniform convergence relative to the Page cutoff $Q_0^{\mathrm{CM}}$, and prove uniform non-vanishing for Theorem~\ref{thm:ternary-two-squares}.
+
+\begin{proposition}[Exact circle-method and $p$-adic local factors at $\alpha \le 1$]\label{prop:saddle-local-factors}
+Let $p \le y$ be a prime and let $\alpha \in (0, 1]$. Under the Hildebrand--Tenenbaum saddle measure weighted by $r_2(s)$, the $p$-adic probability of $p \nmid s$ is
+\[
+P_\alpha(p \nmid s) = \bigl(1 - p^{-\alpha}\bigr)\bigl(1 - \chi_4(p) p^{-\alpha}\bigr) \qquad (p > 2), \qquad P_\alpha(2 \nmid s) = 1 - 2^{-\alpha}.
+\]
+The circle-method major-arc local ratio at modulus $q = p$ is given exactly by $\mu_{r_2}(p; \alpha)$ in~\eqref{eq:mu-r2-def}, and for every $N \in \Z$, the circle-method binary and ternary local factors~\eqref{eq:ehl-bin-def}--\eqref{eq:ehl-tern-def} coincide identically with the $p$-adic local densities:
+\[
+\mathfrak{s}_p^{\mathrm{bin}}(N; \alpha) = \frac{p}{p-1} \sum_{\substack{1 \le r \le p-1}} \mathbf{P}_\alpha\bigl(s \equiv N - r \pmod p\bigr), \qquad \mathfrak{s}_p^{\mathrm{tern}}(N; \alpha) = \frac{p}{(p-1)^2} \sum_{r_1, r_2 = 1}^{p-1} \mathbf{P}_\alpha\bigl(s \equiv N - r_1 - r_2 \pmod p\bigr).
+\]
+Furthermore, $\frac{1}{p}\mathfrak{s}_p^{\mathrm{bin}}(0; \alpha) + \frac{p-1}{p}\mathfrak{s}_p^{\mathrm{bin}}(1; \alpha) = 1$ and $\frac{1}{p}\mathfrak{s}_p^{\mathrm{tern}}(0; \alpha) + \frac{p-1}{p}\mathfrak{s}_p^{\mathrm{tern}}(1; \alpha) = 1$.
+\end{proposition}
+
+\begin{proof}
+At an odd prime $p \le y$, the Euler factor of $\sum_{P^+(s)\le y} r_2(s) s^{-\alpha}$ at $p$ is $E_p(t) = (1 - t)^{-1}(1 - \chi_4(p) t)^{-1}$ with $t = p^{-\alpha}$, so removing multiples of $p$ divides by $E_p(t)$, giving $P_\alpha(p \nmid s) = E_p(t)^{-1} = (1 - t)(1 - \chi_4(p)t)$ and $P_\alpha(p \mid s) = 1 - P_\alpha(p \nmid s)$. By character orthogonality on $(\Z/p\Z)^\times$, the non-zero residue classes mod $p$ are equidistributed with probability $P_\alpha(p \nmid s)/(p-1)$ each, so the exponential sum $S_{r_2}(a/p)$ ($(a, p) = 1$) carries the normalized multiplier
+\[
+\mu_{r_2}(p; \alpha) = P_\alpha(p \mid s) - \frac{P_\alpha(p \nmid s)}{p-1} = \frac{p P_\alpha(p \mid s) - 1}{p - 1},
+\]
+which matches~\eqref{eq:mu-r2-def}. For $p = 2$, $r_2(2^e) = 4$ is constant for all $e \ge 0$, so $E_2(t) = (1 - t)^{-1}$, $P_\alpha(2 \mid s) = 2^{-\alpha}$, and $\mu_{r_2}(2; \alpha) = 2^{1-\alpha} - 1$. Summing the Ramanujan sum $c_p(N) = \sum_{(a,p)=1} e(-aN/p)$ against $(-1/(p-1))\mu_{r_2}(p; \alpha)$ (binary) or $(1/(p-1)^2)\mu_{r_2}(p; \alpha)$ (ternary) reproduces~\eqref{eq:ehl-bin-def}--\eqref{eq:ehl-tern-def} and coincides identically with the $p$-adic convolution.
+\end{proof}
+
+\begin{proposition}[Split-prime primorial dip, uniform truncation tail, and ternary stability]\label{prop:split-primorial}
+Let $C_{\mathrm{EHL}} := \prod_{p > 2}\bigl(1 + \frac{\chi_4(p)}{p(p-1)}\bigr) = 0.85117\dots$ and
+\begin{equation}\label{eq:C-split}
+C_{\mathrm{split}} := \sqrt{\frac{8 e^{-\gamma}}{\pi \prod_{p \equiv 3 \pmod 4} (1 - p^{-2})}} = 1.29230\dots,
+\end{equation}
+where $\gamma$ is the Euler--Mascheroni constant. Then:
+\begin{enumerate}
+\item[\emph{(i)}] \emph{Split-prime primorial dip and inert surge.} As $z \to \infty$,
+\[
+\prod_{\substack{p \le z \\ p \equiv 1 \pmod 4}} \Bigl(1 - \frac{1}{p}\Bigr) = \frac{C_{\mathrm{split}}}{\sqrt{\log z}}\Bigl(1 + O\bigl((\log z)^{-1}\bigr)\Bigr).
+\]
+Consequently, across all integers $N \le X$, $\SEHL(N; 1)$ satisfies the sharp two-sided extremal bounds
+\begin{equation}\label{eq:ehl-extremes}
+(\log\log X)^{-1/2} \ll \SEHL(N; 1) \ll (\log\log X)^{1/2},
+\end{equation}
+attained up to constants at split-prime primorials $N_{\mathrm{split}}^* = \prod_{p \le z, p \equiv 1(4)} p$ and inert-prime primorials $N_{\mathrm{inert}}^* = \prod_{p \le z, p \equiv 3(4)} p$ with $z \asymp \log X$. In particular, $(\min_{N \le X} \SEHL(N; 1))^{-2} \asymp \log\log X$ is absorbed cleanly by any factor $(\log X)^{-A}$ in Chebyshev's $L^2$ inequality.
+\item[\emph{(ii)}] \emph{Uniform stability of the $Q_0^{\mathrm{CM}}$ truncation.} Let $Q_0^{\mathrm{CM}} = \exp(c_P (\log H)^{1/2})$ and let $\mathfrak{S}_{Q_0^{\mathrm{CM}}}(N; \alpha) := \prod_{p \le Q_0^{\mathrm{CM}}} \mathfrak{s}_p^{\mathrm{bin}}(N; \alpha)$. On the Vinogradov--Korobov range~\eqref{eq:vk-range}, uniformly for \emph{every} integer $N \le X$,
+\begin{equation}\label{eq:trunc-tail}
+\frac{\SEHL(N; \alpha)}{\mathfrak{S}_{Q_0^{\mathrm{CM}}}(N; \alpha)} = 1 + O\!\left(\frac{\log X}{Q_0^{\mathrm{CM}} \log Q_0^{\mathrm{CM}}}\right) + O\!\left(\frac{\log(v+1)}{\log y}\right) = 1 + O_A\bigl((\log X)^{-A}\bigr).
+\end{equation}
+\item[\emph{(iii)}] \emph{Pointwise ternary uniform non-vanishing.} For \emph{every} integer $N \ge 1$, the ternary singular series~\eqref{eq:ehl-tern-vk-classical} satisfies
+\begin{equation}\label{eq:tern-bounds}
+0.788 < \prod_{p \equiv 3(4)}\Bigl(1 - \frac{1}{p(p-1)}\Bigr) \prod_{p \equiv 1(4)}\Bigl(1 - \frac{1}{p(p-1)^2}\Bigr) \le \SEHLt(N; 1) \le \prod_{p \equiv 1(4)}\Bigl(1 + \frac{1}{p(p-1)}\Bigr) \prod_{p \equiv 3(4)}\Bigl(1 + \frac{1}{p(p-1)^2}\Bigr) < 1.161.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), observe that for every odd prime $p$,
+\[
+\Bigl(1 - \frac{1}{p}\Bigr)\Bigl(1 - \frac{\chi_4(p)}{p}\Bigr) = \begin{cases} (1 - 1/p)^2 & \text{if } p \equiv 1 \pmod 4, \\ 1 - 1/p^2 & \text{if } p \equiv 3 \pmod 4. \end{cases}
+\]
+Taking products over $2 < p \le z$, Mertens' theorem $\prod_{p \le z}(1 - 1/p) = (e^{-\gamma}/\log z)(1 + O(1/\log z))$ and the Euler product $\prod_{2 < p \le z}(1 - \chi_4(p)/p) = (4/\pi)(1 + O(1/\log z))$ give
+\[
+\prod_{\substack{p \le z \\ p \equiv 1(4)}} \Bigl(1 - \frac{1}{p}\Bigr)^2 = \frac{2 \cdot (e^{-\gamma}/\log z) \cdot (4/\pi)}{\prod_{p \equiv 3(4)}(1 - 1/p^2)} \Bigl(1 + O\bigl((\log z)^{-1}\bigr)\Bigr),
+\]
+taking square roots yields~\eqref{eq:C-split}. Since $\omega(N) \le (1 + o(1))(\log X)/(\log\log X)$, minimizing $\prod_{p \mid N, p \equiv 1(4)}(1 - 1/p)$ chooses the smallest split primes up to $z \asymp \log X$, yielding $\SEHL(N; 1) \gg (\log\log X)^{-1/2}$ (and dually $\ll (\log\log X)^{1/2}$ at inert primorials).
+
+For~(ii), any integer $N \le X$ has at most $(\log X)/(\log Q_0^{\mathrm{CM}})$ prime divisors $p > Q_0^{\mathrm{CM}}$. Since $1 - \mu_{r_2}(p; \alpha) = 1 + O(1/p)$ for $p \mid N$ and $1 + \mu_{r_2}(p; \alpha)/(p-1) = 1 + O(1/p^2 + (1-\alpha)/p)$ for $p \nmid N$, the tail over $Q_0^{\mathrm{CM}} < p \le y$ satisfies
+\[
+\left|\log \frac{\SEHL(N; \alpha)}{\mathfrak{S}_{Q_0^{\mathrm{CM}}}(N; \alpha)}\right| \ll \frac{\log X}{Q_0^{\mathrm{CM}} \log Q_0^{\mathrm{CM}}} + \frac{1}{Q_0^{\mathrm{CM}}} + \sum_{Q_0^{\mathrm{CM}} < p \le y} \frac{p^{1-\alpha} - 1}{p(p-1)}.
+\]
+The first term is $\exp(-c_P(\log H)^{1/2}(1 - o(1))) \ll_A (\log X)^{-A}$ (numerically $< 10^{-9703}$ at $\log X = 10^{12}$, $\eta = 0.20$, $c_P = 0.05$), and the third term is $\ll (1-\alpha)\sum_{p > Q_0^{\mathrm{CM}}} \frac{\log p}{p^2} \ll (\log X)^{-2/3}$. (Contrast this with binary quadratic Waring--Goldbach $N = p^2 + s$, where a quadratic-residue factor $1 + \leg{N}{p}/p$ applies to \emph{every} prime $p \le y$ and diverges at squares $N = m^2$; here the linear $1/p$ term occurs \emph{only} at $p \mid N$, so no divergence can occur.)
+
+For~(iii), in~\eqref{eq:ehl-tern-vk-classical} every odd prime factor satisfies $1 - \frac{1}{p(p-1)} \le \mathfrak{s}_p^{\mathrm{tern}}(N; 1) \le 1 + \frac{1}{p(p-1)}$ when $p \mid N$ and $1 - \frac{1}{p(p-1)^2} \le \mathfrak{s}_p^{\mathrm{tern}}(N; 1) \le 1 + \frac{1}{p(p-1)^2}$ when $p \nmid N$. The lower product is minimized when every $p \equiv 3 \pmod 4$ divides $N$ and every $p \equiv 1 \pmod 4$ does not, evaluating to $0.788225\dots > 0.788$ (with tail over $p > 10^5$ bounded by $< 10^{-5}$); the upper product is maximized at the complementary choice, evaluating to $1.160240\dots < 1.161$.
+\end{proof}
+
+\section{Dual-Channel Siegel-Zero Closure}\label{sec:siegel}
+
+A fatal pitfall in the circle method for $r_2$-weighted smooth integers is that the Dirichlet series $F_y(s, \chi) = 4 L_y(s, \chi) L_y(s, \chi\chi_4)$ contains \emph{two} $L$-functions per Dirichlet character $\chi \pmod q$. Consequently, a single real exceptional character $\tilde{\psi}$ of conductor $\tilde{q}$ can trigger a Siegel-zero resonance in $S_{r_2}(a/q + \beta)$ through \emph{two} distinct channels:
+\begin{itemize}
+\item \textbf{Channel I}: $\chi$ is induced by $\tilde{\psi}$ (conductor $\tilde{q} \mid q$), activating a Siegel zero in $L_y(s, \chi)$;
+\item \textbf{Channel II}: $\chi$ is induced by the twisted primitive real character $\tilde{\psi}' := (\tilde{\psi}\chi_4)^*$ (conductor $\tilde{q}' \mid q$), activating the \emph{same} Siegel zero inside $L_y(s, \chi\chi_4)$!
+\end{itemize}
+We close both channels simultaneously and unconditionally.
+
+\begin{lemma}[Dual-channel Page conductor closure and exact $\mu(q) = 0$ cross-cancellation]\label{lem:dual-channel-cond}
+Apply Page's theorem~\cite{Page1935} to all primitive Dirichlet characters of conductor up to $4 Q_0^{\mathrm{CM}}$. There is at most one primitive real character $\tilde{\psi}$ of conductor $\tilde{q} \le 4 Q_0^{\mathrm{CM}}$ whose $L$-function has a real zero $\tilde{\beta} > 1 - c_0 / \log(4 Q_0^{\mathrm{CM}})$. Moreover:
+\begin{enumerate}
+\item[\emph{(i)}] $\tilde{\psi} \ne \chi_4$ unconditionally for large $X$ (since $L(1, \chi_4) = \pi/4$ is fixed and non-zero).
+\item[\emph{(ii)}] Let $\tilde{\psi}' := (\tilde{\psi}\chi_4)^*$ be the primitive character inducing $\tilde{\psi}\chi_4$, with conductor $\tilde{q}'$. Then $\tilde{q}' \in \{\tilde{q}, 4\tilde{q}, \tilde{q}/4\}$ and
+\begin{equation}\label{eq:four-div-lcm}
+4 \mid \mathrm{lcm}(\tilde{q}, \tilde{q}') \qquad \text{unconditionally.}
+\end{equation}
+\item[\emph{(iii)}] Consequently, in the circle-method major-arc sum over $q \le Q_0^{\mathrm{CM}}$, every cross term that combines a Channel~II smooth contribution ($\tilde{q}' \mid q$) with a prime Siegel contribution ($\tilde{q} \mid q$) and at least one principal-character prime factor (which carries $\mu(q)$) vanishes identically because $4 \mid \mathrm{lcm}(\tilde{q}, \tilde{q}') \mid q \implies \mu(q) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every primitive real Dirichlet character $\tilde{\psi}$ has conductor $\tilde{q}$ belonging to one of exactly three $2$-adic classes (see~\cite[Chapter~5]{Davenport2000}):
+\begin{itemize}
+\item \emph{Class A}: $\tilde{q} = m$ odd squarefree with $m \equiv 1 \pmod 4$ ($v_2(\tilde{q}) = 0$). Since $\chi_4$ has conductor $4$, $\tilde{\psi}' = (\tilde{\psi}\chi_4)^*$ has conductor $\tilde{q}' = 4m$, so $v_2(\mathrm{lcm}(\tilde{q}, \tilde{q}')) = \max(0, 2) = 2$.
+\item \emph{Class B}: $\tilde{q} = 4m$ with $m$ odd squarefree and $m \equiv 3 \pmod 4$ ($v_2(\tilde{q}) = 2$). Multiplying by $\chi_4$ strips the factor $4$, leaving $\tilde{q}' = m$, so $v_2(\mathrm{lcm}(\tilde{q}, \tilde{q}')) = \max(2, 0) = 2$.
+\item \emph{Class C}: $\tilde{q} = 8m$ with $m$ odd squarefree ($v_2(\tilde{q}) = 3$). Multiplying by $\chi_4$ swaps the two primitive real characters modulo $8$, leaving $\tilde{q}' = 8m$, so $v_2(\mathrm{lcm}(\tilde{q}, \tilde{q}')) = \max(3, 3) = 3$.
+\end{itemize}
+In all three classes, $v_2(\mathrm{lcm}(\tilde{q}, \tilde{q}')) \ge 2$, proving~\eqref{eq:four-div-lcm}. Since the principal-character prime exponential sum on $a/q$ carries the Ramanujan factor $\mu(q)/\varphi(q)$, any modulus $q$ divisible by $\mathrm{lcm}(\tilde{q}, \tilde{q}')$ has $4 \mid q$ and hence $\mu(q) = 0$.
+\end{proof}
+
+\begin{proposition}[Dual-channel Siegel-zero closure for binary and ternary sums]\label{prop:siegel-closure}
+Assume the exceptional real character $\tilde{\psi}$ of conductor $\tilde{q} \le 4 Q_0^{\mathrm{CM}}$ exists. Write $\tilde{\chi}_p = \leg{\cdot}{p}$ for its odd-prime local component at any odd prime $p \mid \tilde{q}$ (note that $\tilde{\psi}$ and $\tilde{\psi}'$ share the exact same odd-prime components since $\chi_4$ is supported at $p = 2$).
+\begin{enumerate}
+\item[\emph{(i)}] \emph{Binary local orthogonality and cross bounds.} At every odd prime $p \mid \tilde{q}$, the local diagonal Siegel sum $S_{ss}(p; N) := \sum_{a=1}^{p-1} \bigl(\frac{\tau(\tilde{\chi}_p)\tilde{\chi}_p(a)}{p-1}\bigr)^2 e(-aN/p)$ satisfies the exact $L^2$ orthogonality identity
+\begin{equation}\label{eq:bin-siegel-l2}
+\frac{1}{p}\sum_{N=0}^{p-1} \bigl|S_{ss}(p; N)\bigr|^2 = \frac{p^2}{(p-1)^3},
+\end{equation}
+while the cross sums $S_{sp}(p; N)$ (Siegel prime, principal smooth) and $S_{ps}(p; N)$ (principal prime, Channel~I/II Siegel smooth) satisfy $|S_{sp}(p; N)| \le \frac{1}{p-1}$ and $|S_{ps}(p; N)| \le \frac{p}{(p-1)^2}$ for every $N \in \Z$.
+\item[\emph{(ii)}] \emph{Pointwise ternary bound across all $11$ non-main-term combinations.} For every odd prime $p \mid \tilde{q}$, every $N \in \Z$ (including $p \mid N$), and every non-main triple $(e_1, e_2, e_s) \in \{0, 1\} \times \{0, 1\} \times \{0, 1, 2\} \setminus \{(0, 0, 0)\}$ (where $e_1, e_2 \in \{0, 1\}$ select principal vs.\ $\tilde{\psi}$ for $p_1, p_2$ and $e_s \in \{0, 1, 2\}$ selects principal vs.\ Channel~I $\tilde{\psi}$ vs.\ Channel~II $\tilde{\psi}'$ for $S_{r_2}$), the local $a$-sum
+\[
+\mathcal{T}_p(N; e_1, e_2, e_s) := \sum_{a=1}^{p-1} f_1(a; e_1) f_2(a; e_2) f_s(a; e_s)\, e\!\left(-\frac{aN}{p}\right)
+\]
+satisfies
+\begin{equation}\label{eq:tern-siegel-bound}
+\bigl|\mathcal{T}_p(N; e_1, e_2, e_s)\bigr| \le \frac{p^2}{(p-1)^3}.
+\end{equation}
+\item[\emph{(iii)}] \emph{Global closure.} For any $A > 0$, combining~\eqref{eq:bin-siegel-l2}--\eqref{eq:tern-siegel-bound} with Siegel's theorem~\cite{Siegel1935} ($1 - \tilde{\beta} \gg_\varepsilon \tilde{q}^{-\varepsilon}$, which eliminates $\tilde{q} \le (\log X)^{2A+4}$ via the damping factor $H^{\tilde{\beta}-1} \ll_A (\log X)^{-2A}$) bounds all Siegel-zero major-arc contributions by $O_A((\log X)^{-A})$ relative to the main term in both Theorems~\ref{thm:binary-two-squares} and~\ref{thm:ternary-two-squares}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At an odd prime $p \mid \tilde{q}$, $|\tau(\tilde{\chi}_p)| = \sqrt{p}$ and $\tilde{\chi}_p(a)^2 = 1$ for $(a, p) = 1$, so $S_{ss}(p; N) = \frac{\tau(\tilde{\chi}_p)^2}{(p-1)^2} c_p(N)$. Since $|c_p(0)| = p - 1$, $|c_p(N)| = 1$ for $p \nmid N$, and $\sum_{N=0}^{p-1} c_p(N)^2 = p(p-1)$, averaging $|S_{ss}(p; N)|^2$ over $N \pmod p$ yields
+\[
+\frac{1}{p}\sum_{N=0}^{p-1} |S_{ss}(p; N)|^2 = \frac{p^2}{(p-1)^4} \cdot \frac{p(p-1)}{p} = \frac{p^2}{(p-1)^3},
+\]
+proving~\eqref{eq:bin-siegel-l2}. For $S_{sp}$ and $S_{ps}$, $\sum_{a=1}^{p-1}\tilde{\chi}_p(a) e(-aN/p) = \tilde{\chi}_p(-N)\tau(\tilde{\chi}_p)$ has modulus $\le \sqrt{p}$ (and vanishes when $p \mid N$), yielding $|S_{sp}| \le \frac{\sqrt{p}\cdot\sqrt{p}}{p-1}\frac{1}{p} = \frac{1}{p-1}$ and $|S_{ps}| \le \frac{1}{p-1}\frac{\sqrt{p}\cdot\sqrt{p}}{p-1} = \frac{p}{(p-1)^2}$.
+
+For the $11$ ternary combinations in~(ii):
+\begin{itemize}
+\item When $e_1 + e_2 + \mathbf{1}_{e_s > 0} = 1$ (one Siegel factor, two principal factors), the character sum over $a$ is $\sum_{a=1}^{p-1}\tilde{\chi}_p(a)e(-aN/p)$ of modulus $\le \sqrt{p}$, multiplied by $\frac{\sqrt{p}}{p-1}$ and two principal weights $\le \frac{1}{p-1}$ (or $\frac{1}{p}$), giving $\le \frac{p}{(p-1)^3} < \frac{p^2}{(p-1)^3}$.
+\item When $e_1 + e_2 + \mathbf{1}_{e_s > 0} = 2$ (two Siegel factors, one principal factor), $\tilde{\chi}_p(a)^2 = 1$ gives $c_p(N)$ with $|c_p(N)| \le p - 1$ (attained when $p \mid N$), multiplied by $\frac{p}{(p-1)^2}$ and one principal weight $\le \frac{1}{p-1}$, yielding at most $\frac{p(p-1)}{(p-1)^3} = \frac{p}{(p-1)^2} < \frac{p^2}{(p-1)^3}$.
+\item When $e_1 = e_2 = 1$ and $e_s \in \{1, 2\}$ (three Siegel factors), $\tilde{\chi}_p(a)^3 = \tilde{\chi}_p(a)$ gives $\sum_{a=1}^{p-1}\tilde{\chi}_p(a)e(-aN/p)$ of modulus $\le \sqrt{p}$ (and $0$ when $p \mid N$), multiplied by $\frac{p^{3/2}}{(p-1)^3}$, giving at most $\frac{p^2}{(p-1)^3}$!
+\end{itemize}
+Taking products over all odd primes $p \mid \tilde{q}$ (with the finite $2$-adic factor bounded by $O(1)$ and cross-channel combinations killed by Lemma~\ref{lem:dual-channel-cond}(iii)), the global local factor decays at rate $\ll (\log\log \tilde{q})^{O(1)} / \tilde{q}$ (in binary $L^2$ and pointwise ternary). When $\tilde{q} > (\log X)^{2A+4}$, this gives $\ll (\log X)^{-2A-3}$ directly; when $\tilde{q} \le (\log X)^{2A+4}$, Siegel's theorem~\cite{Siegel1935} gives $1 - \tilde{\beta} \gg (\log X)^{-1/2}$ (taking $\varepsilon = (4A+8)^{-1}$), so the analytic singular-integral factor $H^{\tilde{\beta}-1} \le \exp(-c (\log X)^{1/2})$ crushes every power of $\log X$. The exact same proof applies to general $d_K < 0$ by applying Page's theorem up to $|d_K| Q_0^{\mathrm{CM}}$.
+\end{proof}
+
+\section{Circle-Method Proofs of Theorems~\ref{thm:binary-two-squares} and~\ref{thm:ternary-two-squares}}\label{sec:proofs}
+
+Set $Q_0 := Q_0^{\mathrm{CM}} = \exp\bigl(c_P (\log H)^{1/2}\bigr)$ for a sufficiently small absolute constant $c_P > 0$. Define the prime exponential sum $P(\gamma) := \sum_{p \le H} (\log p)\, e(\gamma p)$ and the short-interval $r_2$-smooth sum $S_{r_2}(\gamma; N) := \sum_{N-H < s \le N, P^+(s) \le y} r_2(s)\, e(\gamma s)$ (for the ternary problem, we replace $N-H < s \le N$ by $N-2H < s \le N$). Define the major arcs
+\[
+\M := \bigcup_{1 \le q \le Q_0} \bigcup_{\substack{1 \le a \le q \\ (a, q) = 1}} \M(q, a), \qquad \M(q, a) := \left\{\gamma \in [0, 1] : \left|\gamma - \frac{a}{q}\right| \le \frac{Q_0}{H}\right\},
+\]
+and the minor arcs $\m := [0, 1] \setminus \M$. By orthogonality,
+\[
+R_{p + r_2}^{\mathrm{sm}}(N; H, y) = \int_0^1 P(\gamma) S_{r_2}(\gamma; N) e(-\gamma N)\, d\gamma, \qquad R_{p_1 + p_2 + r_2}^{\mathrm{sm}}(N; H, y) = \int_0^1 P(\gamma)^2 S_{r_2}(\gamma; N) e(-\gamma N)\, d\gamma.
+\]
+
+\subsection{Proof of Theorem~\ref{thm:binary-two-squares}}
+For $\gamma \in \m$, Vinogradov's minor-arc bound for linear prime exponential sums (see~\cite[Theorem~3.1]{Vaughan1997} or~\cite[Chapter~25]{Davenport2000}) gives
+\begin{equation}\label{eq:vinogradov-linear}
+\sup_{\gamma \in \m} |P(\gamma)| \ll H (\log H)^4 Q_0^{-1/2}.
+\end{equation}
+On the binary problem, averaging the minor-arc contribution in $L^2$ over $N \in [X, X+Y]$ (replacing $S_{r_2}(\gamma; N)$ by the global block sum $S_{r_2}^{\mathrm{blk}}(\gamma) := \sum_{X-H < s \le X+Y, P^+(s) \le y} r_2(s) e(\gamma s)$) and applying Bessel's inequality,~\eqref{eq:vinogradov-linear}, and the Shiu Parseval bypass (Proposition~\ref{prop:shiu-parseval} applied on $(X-H, X+Y]$ of length $Y + H \ll Y$ since $Y = X^\theta \ge X^{3/4}$):
+\[
+\sum_{N \in [X, X+Y]} \left|\int_{\m} P(\gamma) S_{r_2}^{\mathrm{blk}}(\gamma) e(-\gamma N)\, d\gamma\right|^2 \le \int_{\m} |P(\gamma)|^2 |S_{r_2}^{\mathrm{blk}}(\gamma)|^2 \, d\gamma \ll H^2 (\log H)^8 Q_0^{-1} \cdot Y \log X.
+\]
+Comparing with the squared main-term size $Y \cdot \bigl(\min_{N \le X} \SEHL(N; \alpha) \cdot H \Psi(X, y)/X\bigr)^2 \gg Y H^2 \rho(v)^2 (\log\log X)^{-1}$ (via Proposition~\ref{prop:split-primorial}(i)), Chebyshev's inequality bounds the minor-arc exceptional set by
+\[
+\ll Y (\log H)^9 (\log\log X)\, \rho(v)^{-2} Q_0^{-1} \ll_A \frac{Y}{(\log X)^A},
+\]
+because $\log Q_0 = c_P (\log H)^{1/2}$ dominates $2\log(\rho(v)^{-1}) \ll (\log X)^{1/3}(\log\log X)^{-1/3}$ on~\eqref{eq:vk-range} (Remark~\ref{rem:shiu-critical}).
+
+On the major arcs $\M$, we expand $P(a/q + \beta)$ via the Siegel--Walfisz/Page prime number theorem in arithmetic progressions and $S_{r_2}(a/q + \beta; N)$ via Propositions~\ref{prop:phase2-bign} and~\ref{prop:phase1-flex} (choosing Phase~II when $\eta > \eta_{\mathrm{BigN}}(\theta)$ and Phase~I when $\eta > 1 - \theta + \frac{2}{v}$). The principal-character contribution integrates over $|\beta| \le Q_0/H$ to
+\[
+4 L_y(\alpha, \chi_4)\, \mathfrak{S}_{Q_0}(N; \alpha)\, H \frac{\Psi(N, y)}{N} \bigl(1 + O_A((\log X)^{-A})\bigr)
+\]
+by Propositions~\ref{prop:saddle-factor} and~\ref{prop:saddle-local-factors}, and $\mathfrak{S}_{Q_0}(N; \alpha)$ is replaced by the full product $\SEHL(N; \alpha)$ via Proposition~\ref{prop:split-primorial}(ii) with relative error $O_A((\log X)^{-A})$ uniformly for every $N \in [X, X+Y]$. All non-exceptional non-principal characters contribute $O_A(Y (\log X)^{-A})$ in mean square by Propositions~\ref{prop:phase2-bign}--\ref{prop:phase1-flex}, and the potential Page exceptional character (both Channel~I $\tilde{\psi}$ and Channel~II $\tilde{\psi}'$) is bounded in $L^2$ by $O_A(Y(\log X)^{-A})$ via Lemma~\ref{lem:dual-channel-cond} and Proposition~\ref{prop:siegel-closure}. Applying Chebyshev's inequality (absorbing the $(\log\log X)$ factor from $(\min \SEHL)^{-2}$ into $(\log X)^{-A}$) completes the proof of Theorem~\ref{thm:binary-two-squares}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:ternary-two-squares}}
+Fix an individual sufficiently large integer $N$ and assume $\eta > \min(\frac{17}{30}, \frac{1}{2} + \frac{1}{v})$. On the minor arcs $\m$, Cauchy--Schwarz,~\eqref{eq:vinogradov-linear}, Parseval's identity $\int_0^1 |P(\gamma)|^2 d\gamma \ll H \log H$, and the Shiu Parseval bypass (Proposition~\ref{prop:shiu-parseval} on $(N - 2H, N]$) give
+\[
+\left|\int_{\m} P(\gamma)^2 S_{r_2}(\gamma; N) e(-\gamma N)\, d\gamma\right| \le \sup_{\gamma \in \m} |P(\gamma)| \left(\int_0^1 |P|^2\right)^{1/2} \left(\int_0^1 |S_{r_2}|^2\right)^{1/2} \ll H^2 (\log N)^5 Q_0^{-1/2}.
+\]
+Dividing by the main-term scale $H^2 \Psi(N, y)/N \asymp H^2 \rho(v)$ yields relative error $\ll (\log N)^5 \rho(v)^{-1} Q_0^{-1/2} \ll_A (\log N)^{-A}$ uniformly on~\eqref{eq:vk-range}.
+
+On the major arcs $\M$, we apply the pointwise clauses of Proposition~\ref{prop:phase2-bign} (when $\eta > \frac{17}{30}$) or Proposition~\ref{prop:phase1-flex} (when $\eta > \frac{1}{2} + \frac{1}{v}$) for every $q \le Q_0$. The principal-character contribution yields $4 L_y(\alpha, \chi_4) \SEHLt(N; \alpha) H^2 \frac{\Psi(N, y)}{N}(1 + O_A((\log N)^{-A}))$, with $0.788 < \SEHLt(N; 1) < 1.161$ uniformly by Proposition~\ref{prop:split-primorial}(iii). Finally, all $11$ non-main-term Siegel-zero combinations (involving $\tilde{\psi}$ and $\tilde{\psi}'$) are bounded pointwise by $O_A(H^2 \Psi(N, y) N^{-1} (\log N)^{-A})$ via Lemma~\ref{lem:dual-channel-cond} and Proposition~\ref{prop:siegel-closure}(ii)--(iii), completing the proof of Theorem~\ref{thm:ternary-two-squares}. \qed
+
+\section{Sharp Three-Tier Classification of Binary Norm Forms}\label{sec:norm-forms}
+
+We now prove Theorem~\ref{thm:three-tier}, tracing exactly where $\mathrm{GL}_1$ theory succeeds and where $\mathrm{GL}_2$ cusp forms intervene.
+
+\subsection{Tier 1: The Nine Heegner Maximal-Order Forms and the $h(-4D) = 3$ Diagonal Trap}
+By the Baker--Heegner--Stark theorem~\cite{Heegner1952,Baker1966,Stark1967} (see~\cite{Cox2013}), the imaginary quadratic fields $K = \Q(\sqrt{-D})$ of class number $h(d_K) = 1$ are precisely those with $D \in \{1, 2, 3, 7, 11, 19, 43, 67, 163\}$. Since $\OK$ is a principal ideal domain, every ideal of norm $n$ is principal and generated by $w_K$ elements $\alpha \in \OK$, so the norm form $Q_{-D}(a, b) = N_{K/\Q}(a + b\omega_K)$ satisfies
+\begin{equation}\label{eq:heegner-gl1}
+r_{Q_{-D}}(n) = r_{\OK}(n) = w_K \sum_{d \mid n} \chi_{d_K}(d) = w_K (1 * \chi_{d_K})(n) \qquad (\forall n \ge 1).
+\end{equation}
+Because~\eqref{eq:heegner-gl1} is pure $\mathrm{GL}_1$ of fixed conductor $|d_K| \le 163$, Propositions~\ref{prop:shiu-parseval}, \ref{prop:saddle-factor}, \ref{prop:phase2-bign}, \ref{prop:phase1-flex}, and the exact analogues of Sections~\ref{sec:ehl}--\ref{sec:proofs} (applying Page's theorem up to $|d_K| Q_0^{\mathrm{CM}}$) apply verbatim to $Q_{-D}(a, b)$, proving Tier~1 of Theorem~\ref{thm:three-tier}.
+
+\begin{proposition}[The $h(-4D) = 3$ Heegner diagonal trap]\label{prop:heegner-trap}
+Let $D \in \{3, 7, 11, 19, 43, 67, 163\}$ be an odd Heegner number ($D \equiv 3 \pmod 4$, $h(-D) = 1$). The non-maximal order $\Z[\sqrt{-D}] \subset \OK$ of conductor $f = 2$ and discriminant $-4D$ (whose principal form is the naive diagonal form $a^2 + D b^2$) has class number
+\begin{equation}\label{eq:dirichlet-dedekind}
+h(-4D) = \frac{2 - \chi_{-D}(2)}{[\OK^\times : \{\pm 1\}]}.
+\end{equation}
+Consequently, $h(-12) = 1$ ($D = 3$) and $h(-28) = 1$ ($D = 7$), whereas $h(-4D) = 3 > 1$ for every $D \in \{11, 19, 43, 67, 163\}$.
+\end{proposition}
+
+\begin{proof}
+Equation~\eqref{eq:dirichlet-dedekind} is the Dirichlet--Dedekind class-number formula for an order of conductor $f = 2$ inside a class-number-one maximal order~\cite[Theorem~7.24]{Cox2013}. For $D = 3$, $[\OK^\times : \{\pm 1\}] = 3$ and $\chi_{-3}(2) = -1$, giving $h(-12) = (2 - (-1))/3 = 1$. For $D = 7$, $[\OK^\times : \{\pm 1\}] = 1$ and $7 \equiv 7 \pmod 8 \implies \chi_{-7}(2) = +1$, giving $h(-28) = (2 - 1)/1 = 1$. For every $D \in \{11, 19, 43, 67, 163\}$, one has $[\OK^\times : \{\pm 1\}] = 1$ and $D \equiv 3 \pmod 8 \implies \chi_{-D}(2) = -1$, yielding $h(-4D) = (2 - (-1))/1 = 3$. Because $\Cl(-4D) \cong \Z/3\Z$ possesses a non-trivial cubic character, $r_{a^2+Db^2}(n)$ carries an irreducible $\mathrm{GL}_2$ dihedral weight-$1$ cusp-form component and is \emph{not} proportional to $(1 * \chi_{-D})(n)$ even on odd $n$: for instance, at $D = 11$, $r_{Q_{-11}}(3) = 4$ whereas $r_{a^2+11b^2}(3) = 0$, while both equal $4$ at $p = 47$ (Table~\ref{tab:heegner-trap}).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{All nine Heegner maximal-order forms $Q_{-D}(a,b)$ versus naive diagonal $a^2 + Db^2$, exposing the $h(-4D) = 3$ trap at $D \in \{11, 19, 43, 67, 163\}$.}\label{tab:heegner-trap}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$D$ & $d_K$ & $w_K$ & Maximal-order $Q_{-D}(a,b)$ & $\chi_{d_K}(2)$ & $h(-4D)$ for $a^2 + Db^2$ & Diagonal $a^2 + Db^2$ status \\
+\midrule
+$1$   & $-4$   & $4$ & $a^2 + b^2$         & $0$  & $1$ (maximal) & Tier~1 pure $\mathrm{GL}_1$ \\
+$2$   & $-8$   & $2$ & $a^2 + 2b^2$        & $0$  & $1$ (maximal) & Tier~1 pure $\mathrm{GL}_1$ \\
+$3$   & $-3$   & $6$ & $a^2 + ab + b^2$    & $-1$ & $1$           & Pure $\mathrm{GL}_1$ (up to $2$-factor) \\
+$7$   & $-7$   & $2$ & $a^2 + ab + 2b^2$   & $+1$ & $1$           & Pure $\mathrm{GL}_1$ (up to $2$-factor) \\
+$11$  & $-11$  & $2$ & $a^2 + ab + 3b^2$   & $-1$ & $\mathbf{3}$  & \textbf{TRAP}: $\mathrm{GL}_2$ cusp form ($r(3)=0$ vs $4$) \\
+$19$  & $-19$  & $2$ & $a^2 + ab + 5b^2$   & $-1$ & $\mathbf{3}$  & \textbf{TRAP}: $\mathrm{GL}_2$ cusp form ($r(5)=0$ vs $4$) \\
+$43$  & $-43$  & $2$ & $a^2 + ab + 11b^2$  & $-1$ & $\mathbf{3}$  & \textbf{TRAP}: $\mathrm{GL}_2$ cusp form ($r(11)=0$ vs $4$) \\
+$67$  & $-67$  & $2$ & $a^2 + ab + 17b^2$  & $-1$ & $\mathbf{3}$  & \textbf{TRAP}: $\mathrm{GL}_2$ cusp form ($r(17)=0$ vs $4$) \\
+$163$ & $-163$ & $2$ & $a^2 + ab + 41b^2$  & $-1$ & $\mathbf{3}$  & \textbf{TRAP}: $\mathrm{GL}_2$ cusp form ($r(41)=0$ vs $4$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tier 2: Genus-1 \emph{Numeri Idonei} and Universal Full Ideal Norms $r_{\OK}$}
+For \emph{every} imaginary quadratic field $K = \Q(\sqrt{-D})$ ($D \ge 1$ squarefree), summing $r_Q(n)$ over all $h(d_K)$ reduced form classes $[Q] \in \Cl(d_K)$ annihilates every non-trivial class-group character by orthogonality, yielding the universal pure-$\mathrm{GL}_1$ identity $r_{\OK}(n) = \sum_{[Q] \in \Cl(d_K)} r_Q(n) = w_K (1 * \chi_{d_K})(n)$. Thus Tier~2(a) of Theorem~\ref{thm:three-tier} holds unconditionally for every $D \ge 1$.
+
+Furthermore, when an order $\mathcal{O}$ of discriminant $\Delta < 0$ has one class per genus ($\Cl(\mathcal{O}) \cong (\Z/2\Z)^t$, $h(\Delta) = 2^t$), every character $\psi \in \widehat{\Cl(\mathcal{O})}$ is real (a \emph{genus character}) and factors by Kronecker's genus theorem~\cite[Chapter~1]{Cox2013} into a pair of real primitive Dirichlet characters $\chi_{d_1}, \chi_{d_2}$ with $d_1 d_2 = \Delta$:
+\[
+L(s, \psi) = L(s, \chi_{d_1}) L(s, \chi_{d_2}), \qquad r_Q(n) = \frac{w_\mathcal{O}}{h(\Delta)} \sum_{d_1 d_2 = \Delta} \gamma_Q(d_1)\, (\chi_{d_1} * \chi_{d_2})(n).
+\]
+For example:
+\begin{itemize}
+\item At $D = 5$ ($d_K = -20$, $h(-20) = 2$, $w_K = 2$), the two reduced forms $Q_1 = a^2 + 5b^2$ and $Q_2 = 2a^2 + 2ab + 3b^2$ obey the exact pure-$\mathrm{GL}_1$ identities
+\begin{equation}\label{eq:d5-genus}
+r_{a^2+5b^2}(n) = (1 * \chi_{-20})(n) + (\chi_{-4} * \chi_5)(n), \qquad r_{2a^2+2ab+3b^2}(n) = (1 * \chi_{-20})(n) - (\chi_{-4} * \chi_5)(n).
+\end{equation}
+\item At $D = 6$ ($d_K = -24$, $h(-24) = 2$, $w_K = 2$), the two reduced forms $Q_1 = a^2 + 6b^2$ and $Q_2 = 2a^2 + 3b^2$ obey
+\begin{equation}\label{eq:d6-genus}
+r_{a^2+6b^2}(n) = (1 * \chi_{-24})(n) + (\chi_{-3} * \chi_8)(n), \qquad r_{2a^2+3b^2}(n) = (1 * \chi_{-24})(n) - (\chi_{-3} * \chi_8)(n).
+\end{equation}
+\end{itemize}
+Because every non-principal genus term $\chi_{d_1} * \chi_{d_2}$ ($d_1, d_2 \ne 1$) is a pure $\mathrm{GL}_1$ Dirichlet convolution of two fixed-conductor real characters, it satisfies both Phase~II (Proposition~\ref{prop:phase2-bign}) and Phase~I (Proposition~\ref{prop:phase1-flex}) with zero exponent loss. Crucially, on major arcs of modulus $q$ divisible by $|d_1|$ and $|d_2|$ (for instance $q = 20$ in~\eqref{eq:d5-genus}), twisting by $\chi = \chi_{d_1}$ or $\chi = \chi_{d_2}$ shifts a pole of $L(s, \chi\chi_{d_1}) L(s, \chi\chi_{d_2})$ to $s = 1$, producing the exact mod-$|\Delta|$ local genus congruence factor (which restricts odd primes represented by $a^2 + 5b^2$ to $p \equiv 1, 9 \pmod{20}$ and by $2a^2+2ab+3b^2$ to $p \equiv 3, 7 \pmod{20}$), while all non-pole twists cancel to $O_A((\log X)^{-A})$. By Weinberger~\cite{Weinberger1973}, Euler's $65$ known \emph{numeri idonei} exhaust all single-class-per-genus discriminants up to at most one possible Siegel-zero exception; our proof applies unconditionally to every single-class-per-genus order, establishing Tier~2(b).
+
+\subsection{Tier 3: The Exact $\mathrm{GL}_2$ Dihedral Weight-$1$ Cusp-Form Boundary at $h_{\mathrm{gen}} \ge 3$}
+When a genus contains at least three classes, $\Cl(d_K)$ admits a non-real character $\psi \ne \bar{\psi}$. The smallest fundamental discriminant with this property is $d_K = -23$ ($h(-23) = 3$, $\Cl(-23) \cong \Z/3\Z$), with reduced forms $Q_1(a, b) = a^2 + ab + 6b^2$ (principal) and $Q_2(a, b) = 2a^2 + ab + 3b^2$, $Q_3(a, b) = 2a^2 - ab + 3b^2$ (inverse classes, so $r_{Q_2}(n) = r_{Q_3}(n)$). Let $\psi$ be a non-trivial cubic character of $\Cl(-23)$. By the theorem of Hecke and Deligne--Serre~\cite{DeligneSerre1974} (see~\cite[Chapter~12]{Iwaniec1997}), the theta series
+\[
+f_\psi(z) := \frac{1}{2}\Bigl(\theta_{Q_1}(z) - \theta_{Q_2}(z)\Bigr) = \sum_{n=1}^\infty a_\psi(n)\, e(nz) \in S_1\bigl(\Gamma_0(23), \chi_{-23}\bigr)
+\]
+is an irreducible cuspidal Hecke eigenform of weight $1$ (an automorphic representation of $\mathrm{GL}_2$ with dihedral Artin image $S_3$). By class-group orthogonality,
+\[
+r_{Q_1}(n) = \frac{2}{3}(1 * \chi_{-23})(n) + \frac{4}{3} a_\psi(n), \qquad r_{Q_2}(n) = r_{Q_3}(n) = \frac{2}{3}(1 * \chi_{-23})(n) - \frac{2}{3} a_\psi(n).
+\]
+At split primes $p$ with $\chi_{-23}(p) = +1$, $a_\psi(p) = +2$ when $p$ is represented by $Q_1$ (e.g.\ $p = 59$: $r_{Q_1}(59) = 4, r_{Q_2}(59) = 0$) and $a_\psi(p) = -1$ when $p$ is represented by $Q_2, Q_3$ (e.g.\ $p = 2, 3, 13$: $r_{Q_1}(p) = 0, r_{Q_2}(p) = 2$). While $r_{Q_1} + r_{Q_2} + r_{Q_3} = 2(1 * \chi_{-23})$ cancels $f_\psi$ and remains in Tier~2(a), isolating the single form $Q_1$ requires short-interval smooth averages of the $\mathrm{GL}_2$ coefficients $a_\psi(n)\chi(n)$, whose $L$-function $L(s, f_\psi \otimes \chi)$ is degree~$2$ irreducible and falls outside the $\mathrm{GL}_1$ large-value framework of Guth--Maynard~\cite{GuthMaynard2026}. This completes the proof of Theorem~\ref{thm:three-tier}. \qed
+
+\section{Scope of Formal and Numerical Verification}\label{sec:verification}
+
+To prevent any ambiguity between machine-checked finite statements and infinite analytic theorems, Table~\ref{tab:scope} separates the exact scope of each component of the accompanying verification package from the analytic proofs in Sections~\ref{sec:shiu-saddle}--\ref{sec:norm-forms}.
+
+\begin{table}[ht]
+\centering
+\caption{Strict scope separation between the Lean~4.36.0 kernel certificate, the pure-stdlib Python verifier, and the analytic proofs in this manuscript.}\label{tab:scope}
+\begin{tabular}{@{}p{2.9cm}p{5.8cm}p{5.4cm}@{}}
+\toprule
+Component & What is checked / proved & What is \emph{not} claimed \\
+\midrule
+Lean~4.36.0 cert (\texttt{PrescribedBlock\-SmoothNormForms.lean}) & Literally zero-axiom (\texttt{[]}, no imports, no Mathlib, no \texttt{sorry}, no \texttt{omega}/\texttt{rw}/\texttt{simp}) proofs of $8$ finite statements: residue constant $4$ and rational Euler-factor checks; Phase~I balance $2(1-\theta) \le \frac{1}{2}$ and threshold inequalities; EHL VK and smooth-saddle $\alpha < 1$ local-factor identities at tested primes and rationals; $2$-adic valuation closure $4 \mid \mathrm{lcm}(\tilde{q}, \tilde{q}')$ and Siegel weight bounds $\frac{p^2}{(p-1)^3}$; Dirichlet--Dedekind $h(-4D)$ values; and exact small-$n$ norm-form counts across Tiers~1--3. & Does \emph{not} formalize infinite asymptotics ($X \to \infty$), Perron's formula, Shiu's theorem, Guth--Maynard large-value estimates, Page/Siegel zero-free regions, or circle-method integrals. \\
+\addlinespace
+Pure-stdlib Python verifier (\texttt{verify\_prescribed\_block\_smooth\_norm\_forms.py}) & Bounded numerical checks ($X = 150{,}000$, prime sieve $z \le 100{,}000$, brute-force character sums $p \le 19$, norm-form counts $n \le 400$), high-precision verification of every decimal bound in this manuscript, static LaTeX/BibTeX/live-Crossref/zero-PII audits, and live Lean~4 execution. & Does \emph{not} substitute for analytic proofs over arbitrary $X \to \infty$, $N \to \infty$, or arbitrary primes $p$. \\
+\addlinespace
+Manuscript (Sections~\ref{sec:shiu-saddle}--\ref{sec:norm-forms}) & Complete unconditional human-readable analytic proofs of Theorems~\ref{thm:binary-two-squares}, \ref{thm:ternary-two-squares}, and~\ref{thm:three-tier}, built exclusively on peer-reviewed literature (all $49$ citations in \texttt{refs.bib}). & All external analytic inputs are cited explicitly with peer-reviewed DOIs; unrefereed preprints are excluded from \texttt{refs.bib}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

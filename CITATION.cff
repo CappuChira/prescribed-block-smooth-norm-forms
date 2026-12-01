@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+title: "Prescribed-Block Short-Interval Smooth Sums of Two Squares and Binary Norm Forms"
+message: "If you use this manuscript, exact verification suite, or zero-axiom Lean 4 certificate, please cite this package."
+type: software
+authors:
+  - name: "prescribed-block-smooth-norm-forms Contributors"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-01"
+keywords:
+  - sums of two squares
+  - binary quadratic forms
+  - imaginary quadratic fields
+  - Heegner numbers
+  - numeri idonei
+  - smooth numbers
+  - friable integers
+  - short intervals
+  - prescribed blocks
+  - circle method
+  - Siegel zero
+  - Estermann-Hooley-Linnik
+  - Shiu theorem
+  - Guth-Maynard
+  - Lean 4
+  - formal verification
+abstract: >-
+  Self-contained ArXiv manuscript, 100% pure-standard-library Python
+  verification suite, and standalone zero-axiom Lean 4.36.0 kernel certificate
+  establishing unconditional dual-phase prescribed-block short-interval
+  asymptotics for binary smooth sums of two squares and binary norm forms
+  N = p + s (weighted by r_2(s), r_{Q_{-D}}(s), or full ideal norm r_{O_K}(s)
+  with P^+(s) <= y and p <= X^eta) across connected macroscopic blocks
+  [X, X + X^theta], together with pointwise ternary asymptotics
+  N = p_1 + p_2 + s valid for every sufficiently large integer N down to
+  eta > min(17/30, 1/2 + 1/v). Incorporates the Shiu (1980) Parseval bypass
+  eliminating degree-4 short-interval smooth r_2^2 asymptotics, the exact
+  Hildebrand-Tenenbaum saddle constant 4 L_y(alpha, chi_4), split-prime
+  primorial dip absorption and ternary stability, dual-channel Siegel-zero
+  closure for both psi_tilde and (psi_tilde * chi_4)^* with exact 4 | lcm
+  mu(q) = 0 cross-cancellation, and a sharp three-tier class-number
+  classification across all nine Heegner maximal-order forms (with explicit
+  resolution of the h(-4D) = 3 diagonal trap), genus-1 numeri idonei and full
+  ideal norms, and the GL_2 dihedral weight-1 cusp-form boundary at h_gen >= 3.
+  All 49 citations in paper/refs.bib are strictly peer-reviewed with live
+  Crossref-verified DOIs (zero preprints).
